@@ -1,0 +1,38 @@
+# ============================================================
+#  Username Claimer – Configuration
+#  All fields are optional; unset fields use code defaults.
+# ============================================================
+
+# ── API endpoints ────────────────────────────────────────────
+# {username} is substituted at runtime.
+check_url: "https://api.example.com/users/{username}"
+claim_url: "https://api.example.com/account/username"
+claim_method: "PATCH"   # PATCH | POST | PUT
+
+# JSON body sent to claim_url. Use "{username}" as placeholder.
+claim_body_template:
+  username: "{username}"
+
+# ── Authentication ───────────────────────────────────────────
+bearer_token: "YOUR_BEARER_TOKEN_HERE"
+
+# ── Concurrency & polling ────────────────────────────────────
+max_workers: 10          # simultaneous username slots
+check_interval: 0.05    # poll interval per worker (seconds) – 50 ms
+
+# ── Rate-limit backoff ───────────────────────────────────────
+rate_limit_base: 1.0    # initial wait on HTTP 429 (seconds)
+rate_limit_max: 60.0    # max wait cap
+rate_limit_retries: 8   # abandon after this many consecutive 429s
+
+# ── TCP connection pool ──────────────────────────────────────
+# keepalive_timeout: keep idle connections alive for N seconds.
+# Increase to match or exceed check_interval so the connection
+# is always warm when the claim fires.
+connector_limit: 100
+keepalive_timeout: 30
+connect_timeout: 2.0
+read_timeout: 3.0
+
+# ── Input ────────────────────────────────────────────────────
+usernames_file: "usernames.txt"
